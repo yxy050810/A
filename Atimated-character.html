@@ -1,0 +1,151 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>动画小人</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #f0f0f0;
+            touch-action: manipulation;
+        }
+
+        canvas {
+            display: block;
+            margin: 0 auto;
+            background-color: white;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="characterCanvas"></canvas>
+    <script>
+        const canvas = document.getElementById('characterCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // 设置画布大小为窗口大小
+        function resizeCanvas() {
+            const size = Math.min(window.innerWidth, window.innerHeight) * 0.9;
+            canvas.width = size;
+            canvas.height = size;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        let angle = 0;
+        let kickAngle = 0;
+        let kickingForward = true;
+
+        function drawCharacter() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.save();
+
+            const center = {
+                x: canvas.width / 2,
+                y: canvas.height / 2
+            };
+
+            // 画头
+            ctx.beginPath();
+            ctx.arc(center.x, center.y - 70, 30, 0, Math.PI * 2);
+            ctx.fillStyle = '#ADD8E6';
+            ctx.fill();
+            ctx.stroke();
+
+            // 画身体
+            ctx.beginPath();
+            ctx.moveTo(center.x, center.y - 40);
+            ctx.lineTo(center.x, center.y + 40);
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // 左手比六
+            const leftHand = {
+                x: center.x - 40,
+                y: center.y - 10
+            };
+            ctx.beginPath();
+            ctx.moveTo(center.x, center.y - 10);
+            ctx.lineTo(leftHand.x, leftHand.y);
+            ctx.stroke();
+
+            // 画六的手势
+            ctx.beginPath();
+            ctx.arc(leftHand.x - 8, leftHand.y - 8, 5, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(leftHand.x - 8, leftHand.y + 8, 5, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // 右手比7
+            const rightHand = {
+                x: center.x + 40,
+                y: center.y - 5
+            };
+            ctx.beginPath();
+            ctx.moveTo(center.x, center.y - 5);
+            ctx.lineTo(rightHand.x, rightHand.y);
+            ctx.stroke();
+
+            // 画7的手势
+            ctx.beginPath();
+            ctx.moveTo(rightHand.x, rightHand.y);
+            ctx.lineTo(rightHand.x + 15, rightHand.y - 20);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(rightHand.x, rightHand.y);
+            ctx.lineTo(rightHand.x - 10, rightHand.y - 15);
+            ctx.stroke();
+
+            // 左脚画圈
+            const leftFoot = {
+                x: center.x - 30 + Math.cos(angle) * 20,
+                y: center.y + 40 + Math.sin(angle) * 20
+            };
+            ctx.beginPath();
+            ctx.moveTo(center.x, center.y + 40);
+            ctx.lineTo(leftFoot.x, leftFoot.y);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(leftFoot.x, leftFoot.y, 5, 0, Math.PI * 2);
+            ctx.fillStyle = 'black';
+            ctx.fill();
+
+            // 右脚踢
+            const rightFoot = {
+                x: center.x + 30 + kickAngle * 15,
+                y: center.y + 40 - kickAngle * 40
+            };
+            ctx.beginPath();
+            ctx.moveTo(center.x, center.y + 40);
+            ctx.lineTo(rightFoot.x, rightFoot.y);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(rightFoot.x, rightFoot.y, 5, 0, Math.PI * 2);
+            ctx.fillStyle = 'red';
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function animate() {
+            angle += 0.1;
+            if (angle > Math.PI * 2) angle = 0;
+
+            if (kickingForward) {
+                kickAngle += 0.05;
+                if (kickAngle > 1) kickingForward = false;
+            } else {
+                kickAngle -= 0.05;
+                if (kickAngle < 0) kickingForward = true;
+            }
+
+            drawCharacter();
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>
